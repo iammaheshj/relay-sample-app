@@ -14,7 +14,12 @@ test("Add todo flow still works with styled UI", async ({ page }) => {
 test("Complete todo flow still works with styled UI", async ({ page }) => {
   await page.getByLabel("New item").fill("Pay rent");
   await page.getByRole("button", { name: "Add" }).click();
-  await page.getByRole("checkbox").check();
+
+  const items = page.getByRole("list", { name: "Items" });
+  const payRentItem = items.getByRole("listitem").filter({ hasText: "Pay rent" });
+  await expect(payRentItem).toHaveCount(1);
+
+  await payRentItem.getByRole("checkbox").check();
   await expect(page.getByRole("status")).toHaveText("0 left to do");
 });
 
@@ -61,10 +66,13 @@ test("Reject saving a blank title and keep the old title", async ({ page }) => {
   await page.getByLabel("New item").fill("Book flights");
   await page.getByRole("button", { name: "Add" }).click();
 
+  const items = page.getByRole("list", { name: "Items" });
+  const bookFlightsItem = items.getByRole("listitem").filter({ hasText: "Book flights" });
+  await expect(bookFlightsItem).toHaveCount(1);
+
   await page.getByRole("button", { name: "Edit Book flights" }).click();
   await page.getByLabel("Edit title").fill("   ");
   await page.getByRole("button", { name: "Save" }).click();
 
-  const items = page.getByRole("list", { name: "Items" });
-  await expect(items.getByText("Book flights", { exact: true })).toHaveCount(1);
+  await expect(bookFlightsItem.getByText("Book flights", { exact: true })).toHaveCount(1);
 });
