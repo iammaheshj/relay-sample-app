@@ -4,11 +4,16 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/");
 });
 
-test("Add todo flow still works after styling changes", async ({ page }) => {
-  await page.getByLabel("New item").fill("Pay rent");
+test("Reject saving a blank title and keep the old title", async ({ page }) => {
+  await page.getByLabel("New item").fill("Book flights");
   await page.getByRole("button", { name: "Add" }).click();
 
+  await page.getByRole("button", { name: "Edit Book flights" }).click();
+
+  const editTitle = page.getByLabel("Edit title");
+  await editTitle.fill("   ");
+  await page.getByRole("button", { name: "Save" }).click();
+
   const items = page.getByRole("list", { name: "Items" });
-  await expect(items).toContainText("Pay rent");
-  await expect(page.getByRole("status")).toHaveText("1 left to do");
+  await expect(items.getByText("Book flights", { exact: true })).toHaveCount(1);
 });

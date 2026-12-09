@@ -4,11 +4,14 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/");
 });
 
-test("Main app container does not use inline layout styling", async ({ page }) => {
-  const main = page.locator("main.app");
-  await expect(main).toHaveCount(1);
+test("Edit mode shows a labelled input for the selected to-do", async ({ page }) => {
+  await page.getByLabel("New item").fill("Buy milk");
+  await page.getByRole("button", { name: "Add" }).click();
 
-  // Requirement: layout styling must not be implemented with a React inline style attribute.
-  // If a style attribute exists at all (even empty), fail.
-  await expect(main).not.toHaveAttribute("style", /.*/);
+  await page.getByRole("button", { name: "Edit Buy milk" }).click();
+
+  const editTitle = page.getByLabel("Edit title");
+  await expect(editTitle).toBeVisible();
+  await expect(editTitle).toHaveAttribute("type", "text");
+  await expect(editTitle).toHaveValue("Buy milk");
 });
