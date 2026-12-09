@@ -71,12 +71,16 @@ export function App() {
             <li key={todo.id}>
               {isEditing ? (
                 <div>
-                  <input
-                    type="checkbox"
-                    aria-label={todo.title}
-                    checked={todo.done}
-                    onChange={() => setTodos((current) => toggleTodo(current, todo.id))}
-                  />{" "}
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={todo.done}
+                      onChange={() => setTodos((current) => toggleTodo(current, todo.id))}
+                    />{" "}
+                    {/* Keep the current title text in the DOM while editing so listitem text filters remain stable. */}
+                    <span className={todo.done ? "todo-title--done" : undefined}>{todo.title}</span>
+                  </label>{" "}
+
                   <label htmlFor={editTitleId}>Edit title</label>{" "}
                   <input
                     id={editTitleId}
