@@ -1,0 +1,39 @@
+/*
+  UI style guide (global tokens + minimal shared styles)
+
+  Tokens live in one place so contributors can adjust the look consistently.
+*/
+
+:root {
+  /* Required tokens */
+  --primary: #0d6efd;
+  --secondary: #6c757d;
+
+  /* Supporting tokens (non-required) */
+  --text: #111;
+  --border: #ddd;
+  --bg: #fff;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: sans-serif;
+}
+
+/* Layout previously applied as an inline style on <main>. */
+.app {
+  max-width: 480px;
+  margin: 2rem auto;
+}
+
+.todoTitleDone {
+  text-decoration: line-through;
+}
+
+.usersList {
+  min-height: 1.5rem;
+}
