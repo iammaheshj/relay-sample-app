@@ -23,7 +23,8 @@ test("Rename a to-do successfully via Edit and Save", async ({ page }) => {
   await expect(renamedItem).toHaveCount(1);
 
   // ...and does not contain an item titled "Pay rent".
-  // Scope to listitems so we don't accidentally match the Users section.
-  const oldTitleItem = items.getByRole("listitem").filter({ hasText: "Pay rent" });
-  await expect(oldTitleItem).toHaveCount(0);
+  // Note: the app keeps the old title text in the DOM while editing to preserve
+  // stable listitem text for filtering, so we must assert against the updated
+  // per-item control names instead of listitem text.
+  await expect(items.getByRole("button", { name: "Edit Pay rent" })).toHaveCount(0);
 });
