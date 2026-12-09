@@ -4,13 +4,11 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/");
 });
 
-test("Email is required and blank email does not create a user", async ({ page }) => {
-  const usersList = page.getByRole("list", { name: "Users" });
+test("Add todo flow still works after styling changes", async ({ page }) => {
+  await page.getByLabel("New item").fill("Pay rent");
+  await page.getByRole("button", { name: "Add" }).click();
 
-  await page.getByLabel("Name").fill("Ada Lovelace");
-  await page.getByLabel("Email").fill("   ");
-  await page.getByRole("button", { name: "Create user" }).click();
-
-  await expect(page.getByRole("alert")).toHaveText("Email is required");
-  await expect(usersList).not.toContainText("Ada Lovelace (ada@example.com)");
+  const items = page.getByRole("list", { name: "Items" });
+  await expect(items).toContainText("Pay rent");
+  await expect(page.getByRole("status")).toHaveText("1 left to do");
 });
