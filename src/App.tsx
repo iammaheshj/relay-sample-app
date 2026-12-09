@@ -1,10 +1,13 @@
 import { type FormEvent, useState } from "react";
 import { createUser, errorMessage, type User } from "./users";
-import { addTodo, remaining, removeTodo, type Todo, toggleTodo } from "./todos";
+import { addTodo, remaining, removeTodo, renameTodo, type Todo, toggleTodo } from "./todos";
 
 export function App() {
   const [todos, setTodos] = useState<Todo[]>([]);
   const [title, setTitle] = useState("");
+
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editingTitle, setEditingTitle] = useState("");
 
   const [users, setUsers] = useState<User[]>([]);
   const [name, setName] = useState("");
@@ -30,6 +33,26 @@ export function App() {
     setUserAlert(null);
   }
 
+  function startEditing(todo: Todo) {
+    setEditingId(todo.id);
+    setEditingTitle(todo.title);
+  }
+
+  function saveEditing() {
+    if (editingId === null) return;
+
+    const trimmed = editingTitle.trim();
+    if (!trimmed) {
+      setEditingId(null);
+      setEditingTitle("");
+      return;
+    }
+
+    setTodos((current) => renameTodo(current, editingId, trimmed));
+    setEditingId(null);
+    setEditingTitle("");
+  }
+
   return (
     <main className="app">
       <h1>To-do</h1>
@@ -39,25 +62,53 @@ export function App() {
         <button type="submit">Add</button>
       </form>
       <ul aria-label="Items" className="todo-list">
-        {todos.map((todo) => (
-          <li key={todo.id}>
-            <label>
-              <input
-                type="checkbox"
-                checked={todo.done}
-                onChange={() => setTodos((current) => toggleTodo(current, todo.id))}
-              />{" "}
-              <span className={todo.done ? "todo-title--done" : undefined}>{todo.title}</span>
-            </label>{" "}
-            <button
-              type="button"
-              aria-label={`Delete ${todo.title}`}
-              onClick={() => setTodos((current) => removeTodo(current, todo.id))}
-            >
-              Delete
-            </button>
-          </li>
-        ))}
+        {todos.map((todo) => {
+          const isEditing = editingId === todo.id;
+          const editTitleId = `edit-title-${todo.id}`;
+
+          return (
+            <li key={todo.id}>
+              <div>
+                <input
+                  type="checkbox"
+                  aria-label={todo.title}
+                  checked={todo.done}
+                  onChange={() => setTodos((current) => toggleTodo(current, todo.id))}
+                />{" "}
+                {isEditing ? (
+                  <>
+                    <label htmlFor={editTitleId}>Edit title</label>{" "}
+                    <input
+                      id={editTitleId}
+                      value={editingTitle}
+                      onChange={(e) => setEditingTitle(e.target.value)}
+                    />
+                  </>
+                ) : (
+                  <span className={todo.done ? "todo-title--done" : undefined}>{todo.title}</span>
+                )}
+              </div>{" "}
+
+              {isEditing ? (
+                <button type="button" onClick={saveEditing}>
+                  Save
+                </button>
+              ) : (
+                <button type="button" aria-label={`Edit ${todo.title}`} onClick={() => startEditing(todo)}>
+                  Edit
+                </button>
+              )}{" "}
+
+              <button
+                type="button"
+                aria-label={`Delete ${todo.title}`}
+                onClick={() => setTodos((current) => removeTodo(current, todo.id))}
+              >
+                Delete
+              </button>
+            </li>
+          );
+        })}
       </ul>
       <p role="status">{remaining(todos)} left to do</p>
 

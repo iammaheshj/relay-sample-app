@@ -13,6 +13,21 @@ export function addTodo(todos: Todo[], title: string): Todo[] {
   return [...todos, { id, title: trimmed, done: false }];
 }
 
+export function renameTodo(todos: Todo[], id: number, newTitle: string): Todo[] {
+  const trimmed = newTitle.trim();
+  if (!trimmed) return todos;
+
+  let changed = false;
+  const updated = todos.map((t) => {
+    if (t.id !== id) return t;
+    if (t.title === trimmed) return t;
+    changed = true;
+    return { ...t, title: trimmed };
+  });
+
+  return changed ? updated : todos;
+}
+
 export function toggleTodo(todos: Todo[], id: number): Todo[] {
   return todos.map((t) => (t.id === id ? { ...t, done: !t.done } : t));
 }

@@ -14,16 +14,58 @@ test("Add todo flow still works with styled UI", async ({ page }) => {
 test("Complete todo flow still works with styled UI", async ({ page }) => {
   await page.getByLabel("New item").fill("Pay rent");
   await page.getByRole("button", { name: "Add" }).click();
-  await page.getByRole("checkbox").check();
+  await page.getByRole("checkbox", { name: "Pay rent" }).check();
   await expect(page.getByRole("status")).toHaveText("0 left to do");
 });
 
 test("Delete todo flow still works with styled UI and preserves delete accessible name", async ({ page }) => {
   await page.getByLabel("New item").fill("Pay rent");
   await page.getByRole("button", { name: "Add" }).click();
-  await page.getByRole("button", { name: "Delete Pay rent" }).click();
-  await expect(page.getByRole("list", { name: "Items" })).not.toContainText("Pay rent");
+
+  const items = page.getByRole("list", { name: "Items" });
+  await items.getByRole("button", { name: "Delete Pay rent" }).click();
+
+  await expect(items).not.toContainText("Pay rent");
   await expect(page.getByRole("status")).toHaveText("0 left to do");
+});
+
+test("Rename a to-do successfully via Edit and Save", async ({ page }) => {
+  await page.getByLabel("New item").fill("Pay rent");
+  await page.getByRole("button", { name: "Add" }).click();
+
+  const items = page.getByRole("list", { name: "Items" });
+
+  await items.getByRole("button", { name: "Edit Pay rent" }).click();
+  await items.getByLabel("Edit title").fill("Pay rent tomorrow");
+  await items.getByRole("button", { name: "Save" }).click();
+
+  await expect(items).toContainText("Pay rent tomorrow");
+  await expect(items.getByRole("button", { name: "Edit Pay rent" })).toHaveCount(0);
+  await expect(items.getByRole("button", { name: "Delete Pay rent" })).toHaveCount(0);
+});
+
+test("Edit mode shows a labelled input for the selected to-do", async ({ page }) => {
+  await page.getByLabel("New item").fill("Buy milk");
+  await page.getByRole("button", { name: "Add" }).click();
+
+  const items = page.getByRole("list", { name: "Items" });
+
+  await items.getByRole("button", { name: "Edit Buy milk" }).click();
+  await expect(items.getByRole("textbox", { name: "Edit title" })).toHaveCount(1);
+});
+
+test("Reject saving a blank title and keep the old title", async ({ page }) => {
+  await page.getByLabel("New item").fill("Book flights");
+  await page.getByRole("button", { name: "Add" }).click();
+
+  const items = page.getByRole("list", { name: "Items" });
+
+  await items.getByRole("button", { name: "Edit Book flights" }).click();
+  await items.getByLabel("Edit title").fill("   ");
+  await items.getByRole("button", { name: "Save" }).click();
+
+  await expect(items).toContainText("Book flights");
+  await expect(items.getByRole("button", { name: "Edit Book flights" })).toHaveCount(1);
 });
 
 test("App renders with global styles instead of inline layout styling on the main container", async ({ page }) => {
