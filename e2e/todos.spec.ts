@@ -29,5 +29,6 @@ test("Delete todo flow still works with styled UI and preserves delete accessibl
 test("App renders with global styles instead of inline layout styling on the main container", async ({ page }) => {
   const main = page.locator("main");
   await expect(main).toHaveCount(1);
-  await expect(main).not.toHaveAttribute("style", /.+/);
+  // If a style attribute is present at all (even empty), fail.
+  await expect(main).not.toHaveAttribute("style", /.*/);
 });
