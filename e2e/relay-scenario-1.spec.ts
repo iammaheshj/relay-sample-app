@@ -1,23 +1,25 @@
 import { expect, test } from "@playwright/test";
 
-test("Shared style guide defines primary and secondary colors", async ({ page }) => {
+test.beforeEach(async ({ page }) => {
   await page.goto("/");
+});
 
-  // The app sets CSS custom properties from src/styleGuide.ts.
-  // Assert the required tokens exist and are set to non-empty values.
-  const root = page.locator(":root");
+test("Rename a to-do successfully via Edit and Save", async ({ page }) => {
+  await page.getByLabel("New item").fill("Pay rent");
+  await page.getByRole("button", { name: "Add" }).click();
 
-  const primary = await root.evaluate((el) =>
-    getComputedStyle(el).getPropertyValue("--color-primary"),
-  );
-  const secondary = await root.evaluate((el) =>
-    getComputedStyle(el).getPropertyValue("--color-secondary"),
-  );
+  const items = page.getByRole("list", { name: "Items" });
 
-  expect(primary.trim()).not.toBe("");
-  expect(secondary.trim()).not.toBe("");
+  // Start editing the specific item via its per-item accessible button name.
+  await items.getByRole("button", { name: "Edit Pay rent" }).click();
 
-  // Sanity: ensure primary/secondary are not identical default placeholders.
-  expect(primary.trim()).not.toBe("#000");
-  expect(secondary.trim()).not.toBe("#000");
+  // Fill the labelled edit field.
+  await items.getByLabel("Edit title").fill("Pay rent tomorrow");
+
+  // Save the change.
+  await items.getByRole("button", { name: "Save" }).click();
+
+  // Observable result: the list contains the new titled item and not the old one.
+  await expect(items.getByRole("checkbox", { name: "Pay rent tomorrow" })).toHaveCount(1);
+  await expect(items.getByRole("checkbox", { name: "Pay rent" })).toHaveCount(0);
 });
