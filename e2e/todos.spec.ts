@@ -32,3 +32,36 @@ test("App renders with global styles instead of inline layout styling on the mai
   // If a style attribute is present at all (even empty), fail.
   await expect(main).not.toHaveAttribute("style", /.*/);
 });
+
+test("Rename a to-do successfully via Edit and Save", async ({ page }) => {
+  await page.getByLabel("New item").fill("Pay rent");
+  await page.getByRole("button", { name: "Add" }).click();
+
+  await page.getByRole("button", { name: "Edit Pay rent" }).click();
+  await page.getByLabel("Edit title").fill("Pay rent tomorrow");
+  await page.getByRole("button", { name: "Save" }).click();
+
+  const items = page.getByRole("list", { name: "Items" });
+  await expect(items).toContainText("Pay rent tomorrow");
+  await expect(page.getByText("Pay rent", { exact: true })).toHaveCount(0);
+});
+
+test("Edit mode shows a labelled input for the selected to-do", async ({ page }) => {
+  await page.getByLabel("New item").fill("Buy milk");
+  await page.getByRole("button", { name: "Add" }).click();
+
+  await page.getByRole("button", { name: "Edit Buy milk" }).click();
+  await expect(page.getByLabel("Edit title")).toBeVisible();
+});
+
+test("Reject saving a blank title and keep the old title", async ({ page }) => {
+  await page.getByLabel("New item").fill("Book flights");
+  await page.getByRole("button", { name: "Add" }).click();
+
+  await page.getByRole("button", { name: "Edit Book flights" }).click();
+  await page.getByLabel("Edit title").fill("   ");
+  await page.getByRole("button", { name: "Save" }).click();
+
+  const items = page.getByRole("list", { name: "Items" });
+  await expect(items).toContainText("Book flights");
+});
