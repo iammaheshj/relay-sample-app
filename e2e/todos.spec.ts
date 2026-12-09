@@ -35,17 +35,14 @@ test("Rename a to-do successfully via Edit and Save", async ({ page }) => {
 
   const items = page.getByRole("list", { name: "Items" });
 
-  const payRentItem = items.getByRole("listitem").filter({ hasText: "Pay rent" });
-  await expect(payRentItem).toHaveCount(1);
+  await items.getByRole("button", { name: "Edit Pay rent" }).click();
 
-  await payRentItem.getByRole("button", { name: "Edit Pay rent" }).click();
-  await payRentItem.getByLabel("Edit title").fill("Pay rent tomorrow");
-  await payRentItem.getByRole("button", { name: "Save" }).click();
+  // Only one item can be edited at a time, so the edit input is unambiguous.
+  await page.getByLabel("Edit title").fill("Pay rent tomorrow");
+  await page.getByRole("button", { name: "Save" }).click();
 
-  const payRentTomorrowItem = items.getByRole("listitem").filter({ hasText: "Pay rent tomorrow" });
-  await expect(payRentTomorrowItem).toHaveCount(1);
-
-  await expect(items).not.toContainText("Pay rent");
+  await expect(items.getByRole("button", { name: "Edit Pay rent tomorrow" })).toHaveCount(1);
+  await expect(items.getByRole("button", { name: "Edit Pay rent" })).toHaveCount(0);
 });
 
 test("Edit mode shows a labelled input for the selected to-do", async ({ page }) => {
