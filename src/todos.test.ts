@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addTodo, remaining, removeTodo, toggleTodo } from "./todos";
+import { addTodo, remaining, removeTodo, renameTodo, toggleTodo } from "./todos";
 
 describe("addTodo", () => {
   it("adds a trimmed item that isn't done", () => {
@@ -13,6 +13,23 @@ describe("addTodo", () => {
   it("gives each item a new id", () => {
     const list = addTodo(addTodo([], "a"), "b");
     expect(list.map((t) => t.id)).toEqual([1, 2]);
+  });
+});
+
+describe("renameTodo", () => {
+  it("renames only the chosen item", () => {
+    const list = addTodo(addTodo([], "a"), "b");
+    expect(renameTodo(list, 2, "b2").map((t) => t.title)).toEqual(["a", "b2"]);
+  });
+
+  it("trims the title before saving", () => {
+    const list = addTodo(addTodo([], "a"), "b");
+    expect(renameTodo(list, 2, "  b2  ").map((t) => t.title)).toEqual(["a", "b2"]);
+  });
+
+  it("rejects a blank title and keeps the old title", () => {
+    const list = addTodo(addTodo([], "a"), "b");
+    expect(renameTodo(list, 2, "   ")).toEqual(list);
   });
 });
 
