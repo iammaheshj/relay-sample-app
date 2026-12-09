@@ -29,7 +29,17 @@ describe("renameTodo", () => {
 
   it("rejects a blank title and keeps the old title", () => {
     const list = addTodo(addTodo([], "a"), "b");
-    expect(renameTodo(list, 2, "   ")).toEqual(list);
+    expect(renameTodo(list, 2, "   ")).toBe(list);
+  });
+
+  it("returns the same list when the id does not exist", () => {
+    const list = addTodo(addTodo([], "a"), "b");
+    expect(renameTodo(list, 999, "b2")).toBe(list);
+  });
+
+  it("returns the same list when the title is unchanged", () => {
+    const list = addTodo(addTodo([], "a"), "b");
+    expect(renameTodo(list, 2, "b")).toBe(list);
   });
 });
 
