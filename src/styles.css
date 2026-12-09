@@ -1,0 +1,39 @@
+:root {
+  /* UI style guide tokens */
+  --color-primary: #2563eb;
+  --color-secondary: #7c3aed;
+}
+
+.app-container {
+  font-family: sans-serif;
+  max-width: 480px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+.app-container h1,
+.app-container h2 {
+  color: var(--color-primary);
+}
+
+.app-container button {
+  border: 1px solid var(--color-primary);
+  background: var(--color-primary);
+  color: white;
+  border-radius: 4px;
+  padding: 0.25rem 0.5rem;
+}
+
+.app-container button[type="button"] {
+  border-color: var(--color-secondary);
+  background: var(--color-secondary);
+}
+
+.todo-title--done {
+  text-decoration: line-through;
+  color: #555;
+}
+
+.users-list {
+  min-height: 1.5rem;
+}
