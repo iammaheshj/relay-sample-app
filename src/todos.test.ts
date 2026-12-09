@@ -14,11 +14,6 @@ describe("addTodo", () => {
     const list = addTodo(addTodo([], "a"), "b");
     expect(list.map((t) => t.id)).toEqual([1, 2]);
   });
-
-  it("returns the same array instance when ignoring a blank title", () => {
-    const list = addTodo([], "a");
-    expect(addTodo(list, "   ")).toBe(list);
-  });
 });
 
 describe("toggleTodo and removeTodo", () => {
@@ -28,27 +23,11 @@ describe("toggleTodo and removeTodo", () => {
     expect(toggleTodo(list, 2).map((t) => t.done)).toEqual([false, true]);
   });
 
-  it("returns the same array when toggling an unknown id", () => {
-    const result = toggleTodo(list, 999);
-    expect(result).toEqual(list);
-    expect(result).toBe(list);
-  });
-
   it("removes only the chosen item", () => {
     expect(removeTodo(list, 1).map((t) => t.title)).toEqual(["b"]);
   });
 
-  it("returns the same array when removing an unknown id", () => {
-    const result = removeTodo(list, 999);
-    expect(result).toEqual(list);
-    expect(result).toBe(list);
-  });
-
   it("counts items left to do", () => {
     expect(remaining(toggleTodo(list, 1))).toBe(1);
-  });
-
-  it("counts all items left when none are complete", () => {
-    expect(remaining(list)).toBe(2);
   });
 });

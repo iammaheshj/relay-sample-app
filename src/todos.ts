@@ -14,19 +14,11 @@ export function addTodo(todos: Todo[], title: string): Todo[] {
 }
 
 export function toggleTodo(todos: Todo[], id: number): Todo[] {
-  const index = todos.findIndex((t) => t.id === id);
-  if (index === -1) return todos;
-
-  const todo = todos[index];
-  const updated = { ...todo, done: !todo.done };
-
-  return [...todos.slice(0, index), updated, ...todos.slice(index + 1)];
+  return todos.map((t) => (t.id === id ? { ...t, done: !t.done } : t));
 }
 
 export function removeTodo(todos: Todo[], id: number): Todo[] {
-  const index = todos.findIndex((t) => t.id === id);
-  if (index === -1) return todos;
-  return [...todos.slice(0, index), ...todos.slice(index + 1)];
+  return todos.filter((t) => t.id !== id);
 }
 
 export function remaining(todos: Todo[]): number {
