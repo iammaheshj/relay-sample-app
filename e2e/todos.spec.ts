@@ -40,8 +40,7 @@ test("Rename a to-do successfully via Edit and Save", async ({ page }) => {
   await items.getByRole("button", { name: "Save" }).click();
 
   await expect(items).toContainText("Pay rent tomorrow");
-  await expect(items.getByRole("button", { name: "Edit Pay rent" })).toHaveCount(0);
-  await expect(items.getByRole("button", { name: "Delete Pay rent" })).toHaveCount(0);
+  await expect(items).not.toContainText("Pay rent");
 });
 
 test("Edit mode shows a labelled input for the selected to-do", async ({ page }) => {

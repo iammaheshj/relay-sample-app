@@ -41,14 +41,15 @@ export function App() {
   function saveEditing() {
     if (editingId === null) return;
 
-    const trimmed = editingTitle.trim();
-    if (!trimmed) {
+    // If the title is blank/whitespace-only, reject the change (keep the old title).
+    // The UX here exits edit mode without applying changes.
+    if (!editingTitle.trim()) {
       setEditingId(null);
       setEditingTitle("");
       return;
     }
 
-    setTodos((current) => renameTodo(current, editingId, trimmed));
+    setTodos((current) => renameTodo(current, editingId, editingTitle));
     setEditingId(null);
     setEditingTitle("");
   }
@@ -80,6 +81,7 @@ export function App() {
                     <label htmlFor={editTitleId}>Edit title</label>{" "}
                     <input
                       id={editTitleId}
+                      type="text"
                       value={editingTitle}
                       onChange={(e) => setEditingTitle(e.target.value)}
                     />
