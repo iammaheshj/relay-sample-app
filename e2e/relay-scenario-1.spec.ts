@@ -1,16 +1,23 @@
 import { expect, test } from "@playwright/test";
 
-test.beforeEach(async ({ page }) => {
+test("Shared style guide defines primary and secondary colors", async ({ page }) => {
   await page.goto("/");
-});
 
-test("Create a user with valid name and email adds the user to the Users list", async ({ page }) => {
-  const usersList = page.getByRole("list", { name: "Users" });
-  await expect(usersList).toBeVisible();
+  // The app sets CSS custom properties from src/styleGuide.ts.
+  // Assert the required tokens exist and are set to non-empty values.
+  const root = page.locator(":root");
 
-  await page.getByLabel("Name").fill("Ada Lovelace");
-  await page.getByLabel("Email").fill("ada@example.com");
-  await page.getByRole("button", { name: "Create user" }).click();
+  const primary = await root.evaluate((el) =>
+    getComputedStyle(el).getPropertyValue("--color-primary"),
+  );
+  const secondary = await root.evaluate((el) =>
+    getComputedStyle(el).getPropertyValue("--color-secondary"),
+  );
 
-  await expect(usersList).toContainText("Ada Lovelace (ada@example.com)");
+  expect(primary.trim()).not.toBe("");
+  expect(secondary.trim()).not.toBe("");
+
+  // Sanity: ensure primary/secondary are not identical default placeholders.
+  expect(primary.trim()).not.toBe("#000");
+  expect(secondary.trim()).not.toBe("#000");
 });

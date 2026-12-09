@@ -31,14 +31,14 @@ export function App() {
   }
 
   return (
-    <main style={{ fontFamily: "sans-serif", maxWidth: 480, margin: "2rem auto" }}>
+    <main className="app">
       <h1>To-do</h1>
-      <form onSubmit={submitTodo}>
+      <form onSubmit={submitTodo} className="todo-form">
         <label htmlFor="new-todo">New item</label>{" "}
         <input id="new-todo" value={title} onChange={(e) => setTitle(e.target.value)} />{" "}
         <button type="submit">Add</button>
       </form>
-      <ul aria-label="Items">
+      <ul aria-label="Items" className="todo-list">
         {todos.map((todo) => (
           <li key={todo.id}>
             <label>
@@ -47,7 +47,7 @@ export function App() {
                 checked={todo.done}
                 onChange={() => setTodos((current) => toggleTodo(current, todo.id))}
               />{" "}
-              <span style={{ textDecoration: todo.done ? "line-through" : "none" }}>{todo.title}</span>
+              <span className={todo.done ? "todo-title--done" : undefined}>{todo.title}</span>
             </label>{" "}
             <button
               type="button"
@@ -64,16 +64,17 @@ export function App() {
       <hr />
 
       <h2>Users</h2>
-      <form noValidate onSubmit={submitUser}>
+      <form noValidate onSubmit={submitUser} className="user-form">
         <label htmlFor="user-name">Name</label>{" "}
         <input id="user-name" value={name} onChange={(e) => setName(e.target.value)} />
-        <br />
+
         <label htmlFor="user-email">Email</label>{" "}
         <input id="user-email" value={email} onChange={(e) => setEmail(e.target.value)} />
+
         <button type="submit">Create user</button>
       </form>
       {userAlert ? <p role="alert">{userAlert}</p> : null}
-      <ul aria-label="Users" style={{ minHeight: "1.5rem" }}>
+      <ul aria-label="Users" className="users-list">
         {users.map((u) => (
           <li key={u.email}>
             {u.name} ({u.email})

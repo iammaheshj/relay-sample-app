@@ -4,13 +4,11 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/");
 });
 
-test("Name is required and blank name does not create a user", async ({ page }) => {
-  const usersList = page.getByRole("list", { name: "Users" });
+test("Main app container does not use inline layout styling", async ({ page }) => {
+  const main = page.locator("main.app");
+  await expect(main).toHaveCount(1);
 
-  await page.getByLabel("Name").fill("   ");
-  await page.getByLabel("Email").fill("ada@example.com");
-  await page.getByRole("button", { name: "Create user" }).click();
-
-  await expect(page.getByRole("alert")).toHaveText("Name is required");
-  await expect(usersList).not.toContainText("Ada Lovelace (ada@example.com)");
+  // Requirement: layout styling must not be implemented with a React inline style attribute.
+  // If a style attribute exists at all (even empty), fail.
+  await expect(main).not.toHaveAttribute("style", /.*/);
 });

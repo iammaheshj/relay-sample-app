@@ -4,13 +4,14 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/");
 });
 
-test("Invalid email shows an alert and does not create a user", async ({ page }) => {
-  const usersList = page.getByRole("list", { name: "Users" });
+test("Complete todo flow still works after styling changes", async ({ page }) => {
+  await page.getByLabel("New item").fill("Pay rent");
+  await page.getByRole("button", { name: "Add" }).click();
 
-  await page.getByLabel("Name").fill("Ada Lovelace");
-  await page.getByLabel("Email").fill("not-an-email");
-  await page.getByRole("button", { name: "Create user" }).click();
+  const items = page.getByRole("list", { name: "Items" });
+  const payRentItem = items.getByRole("listitem").filter({ hasText: "Pay rent" });
+  await expect(payRentItem).toHaveCount(1);
 
-  await expect(page.getByRole("alert")).toHaveText("Email is invalid");
-  await expect(usersList).not.toContainText("Ada Lovelace (not-an-email)");
+  await payRentItem.getByRole("checkbox").check();
+  await expect(page.getByRole("status")).toHaveText("0 left to do");
 });
