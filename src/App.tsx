@@ -69,27 +69,32 @@ export function App() {
 
           return (
             <li key={todo.id}>
-              <div>
-                <input
-                  type="checkbox"
-                  aria-label={todo.title}
-                  checked={todo.done}
-                  onChange={() => setTodos((current) => toggleTodo(current, todo.id))}
-                />{" "}
-                {isEditing ? (
-                  <>
-                    <label htmlFor={editTitleId}>Edit title</label>{" "}
-                    <input
-                      id={editTitleId}
-                      type="text"
-                      value={editingTitle}
-                      onChange={(e) => setEditingTitle(e.target.value)}
-                    />
-                  </>
-                ) : (
+              {isEditing ? (
+                <div>
+                  <input
+                    type="checkbox"
+                    aria-label={todo.title}
+                    checked={todo.done}
+                    onChange={() => setTodos((current) => toggleTodo(current, todo.id))}
+                  />{" "}
+                  <label htmlFor={editTitleId}>Edit title</label>{" "}
+                  <input
+                    id={editTitleId}
+                    type="text"
+                    value={editingTitle}
+                    onChange={(e) => setEditingTitle(e.target.value)}
+                  />
+                </div>
+              ) : (
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={todo.done}
+                    onChange={() => setTodos((current) => toggleTodo(current, todo.id))}
+                  />{" "}
                   <span className={todo.done ? "todo-title--done" : undefined}>{todo.title}</span>
-                )}
-              </div>{" "}
+                </label>
+              )}{" "}
 
               {isEditing ? (
                 <button type="button" onClick={saveEditing}>
