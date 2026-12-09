@@ -35,6 +35,18 @@ describe("renameTodo", () => {
     expect(renameTodo(list, 2, "   ").map((t) => t.title)).toEqual(["a", "b"]);
   });
 
+  it("returns the same list reference when the new title is blank", () => {
+    const list = addTodo(addTodo([], "a"), "b");
+
+    expect(renameTodo(list, 2, "   ")).toBe(list);
+  });
+
+  it("returns the same list reference when the title is unchanged", () => {
+    const list = addTodo(addTodo([], "a"), "b");
+
+    expect(renameTodo(list, 2, "b")).toBe(list);
+  });
+
   it("returns the same list reference when the id doesn't exist", () => {
     const list = addTodo(addTodo([], "a"), "b");
 
