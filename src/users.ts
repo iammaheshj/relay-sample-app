@@ -1,34 +1,71 @@
-// Pure list logic for user records, kept apart from the UI so it can be unit tested.
-
 export interface User {
-  id: number;
   name: string;
   email: string;
 }
 
-export interface NewUserInput {
-  name: string;
-  email: string;
+export type CreateUserError = "NAME_REQUIRED" | "EMAIL_REQUIRED" | "EMAIL_INVALID" | "EMAIL_EXISTS";
+
+type CreateUserSuccess = { user: User; error?: never };
+type CreateUserFailure = { user?: never; error: CreateUserError };
+export type CreateUserResult = CreateUserSuccess | CreateUserFailure;
+
+export function normalizeName(name: string): string {
+  return name.trim();
 }
 
-export type CreateUserResult =
-  | { ok: true; users: User[] }
-  | { ok: false; users: User[]; error: string };
+export function normalizeEmail(email: string): string {
+  return email.trim().toLowerCase();
+}
 
-export function createUser(users: User[], input: NewUserInput): CreateUserResult {
-  const name = input.name.trim();
-  const email = input.email.trim().toLowerCase();
+export function isValidEmail(email: string): boolean {
+  // Deterministic, intentionally simple rule:
+  // - exactly one '@'
+  // - at least one '.' after '@'
+  // - no spaces
+  if (!email) return false;
+  if (/\s/.test(email)) return false;
 
-  if (!name) return { ok: false, users, error: "Name is required" };
-  if (!email) return { ok: false, users, error: "Email is required" };
+  const at = email.indexOf("@");
+  if (at <= 0) return false;
+  if (email.indexOf("@", at + 1) !== -1) return false;
 
-  // Simple, practical check: enough for basic UX without external libraries.
-  const emailPattern = /^\S+@\S+\.\S+$/;
-  if (!emailPattern.test(email)) return { ok: false, users, error: "Email is invalid" };
+  const domain = email.slice(at + 1);
+  const dot = domain.indexOf(".");
+  if (dot <= 0) return false;
+  if (dot === domain.length - 1) return false;
 
-  const duplicate = users.some((u) => u.email === email);
-  if (duplicate) return { ok: false, users, error: "Email already exists" };
+  return true;
+}
 
-  const id = users.reduce((max, u) => Math.max(max, u.id), 0) + 1;
-  return { ok: true, users: [...users, { id, name, email }] };
+export function createUser(users: User[], name: string, email: string): CreateUserResult {
+  const normalizedName = normalizeName(name);
+  if (!normalizedName) return { error: "NAME_REQUIRED" };
+
+  const normalizedEmail = normalizeEmail(email);
+  if (!normalizedEmail) return { error: "EMAIL_REQUIRED" };
+
+  if (!isValidEmail(normalizedEmail)) return { error: "EMAIL_INVALID" };
+
+  const exists = users.some((u) => normalizeEmail(u.email) === normalizedEmail);
+  if (exists) return { error: "EMAIL_EXISTS" };
+
+  return { user: { name: normalizedName, email: normalizedEmail } };
+}
+
+export function errorMessage(error: CreateUserError): string {
+  switch (error) {
+    case "NAME_REQUIRED":
+      return "Name is required";
+    case "EMAIL_REQUIRED":
+      return "Email is required";
+    case "EMAIL_INVALID":
+      return "Email is invalid";
+    case "EMAIL_EXISTS":
+      return "Email already exists";
+    default: {
+      // Compile-time exhaustiveness; runtime fallback
+      const _exhaustive: never = error;
+      return _exhaustive;
+    }
+  }
 }
