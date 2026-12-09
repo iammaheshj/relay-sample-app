@@ -3,11 +3,29 @@
 A small to-do app for demonstrating Relay end to end. Copy this folder into a new GitHub
 repository, push it to `main`, and check the **Relay checks** workflow passes.
 
+## Run locally
+
+Prerequisites: [Node.js](https://nodejs.org) 18 or later and npm.
+
 ```bash
 npm install
-npm test
-npm run e2e
+npm run dev
 ```
+
+Open http://localhost:5173 in your browser. The page has a to-do list and a Users form.
+
+Other useful commands:
+
+```bash
+npm run build                  # type-check and build for production
+npm run preview                # serve the production build on http://localhost:4173
+npm run lint                   # ESLint
+npm test                       # unit tests (Vitest)
+npx playwright install chromium  # one-time, before the first e2e run
+npm run e2e                    # end-to-end tests (Playwright)
+```
+
+On Windows PowerShell, if `npm` is blocked by the execution policy, use `npm.cmd` instead.
 
 The workflow uploads two artifacts that Relay reads: `relay-unit` (ESLint JSON and Vitest
 JUnit) and `relay-e2e` (Playwright JUnit and HTML report). Any repository can work with
