@@ -68,7 +68,6 @@ export function App() {
                 <button
                   type="button"
                   onClick={() => {
-                    if (!editTitle.trim()) return;
                     setTodos((current) => renameTodo(current, todo.id, editTitle));
                     setEditingId(null);
                     setEditTitle("");
