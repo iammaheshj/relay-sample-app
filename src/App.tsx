@@ -69,6 +69,7 @@ export function App() {
             <li key={todo.id}>
               <input
                 id={toggleId}
+                aria-label={`Toggle ${todo.title}`}
                 type="checkbox"
                 checked={todo.done}
                 onChange={() => setTodos((current) => toggleTodo(current, todo.id))}
@@ -78,6 +79,7 @@ export function App() {
                   <label htmlFor={editTitleId}>Edit title</label>{" "}
                   <input
                     id={editTitleId}
+                    type="text"
                     value={editingTitle}
                     onChange={(e) => setEditingTitle(e.target.value)}
                   />{" "}

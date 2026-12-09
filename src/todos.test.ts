@@ -37,6 +37,15 @@ describe("renameTodo", () => {
 
     expect(renameTodo(list, 1, "   ")).toBe(list);
   });
+
+  it("returns the original list if the title does not change", () => {
+    const list = [
+      { id: 1, title: "Pay rent", done: false },
+      { id: 2, title: "Buy milk", done: false },
+    ];
+
+    expect(renameTodo(list, 1, " Pay rent ")).toBe(list);
+  });
 });
 
 describe("toggleTodo and removeTodo", () => {
