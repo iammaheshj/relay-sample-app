@@ -35,13 +35,17 @@ test("Rename a to-do successfully via Edit and Save", async ({ page }) => {
 
   const items = page.getByRole("list", { name: "Items" });
 
-  await items.getByRole("button", { name: "Edit Pay rent" }).click();
-  await items.getByLabel("Edit title").fill("Pay rent tomorrow");
-  await items.getByRole("button", { name: "Save" }).click();
+  const payRentItem = items.getByRole("listitem").filter({ hasText: "Pay rent" });
+  await expect(payRentItem).toHaveCount(1);
 
-  // Use role/name-based assertions rather than substring matching.
-  await expect(items.getByRole("checkbox", { name: "Pay rent tomorrow" })).toHaveCount(1);
-  await expect(items.getByRole("checkbox", { name: "Pay rent" })).toHaveCount(0);
+  await payRentItem.getByRole("button", { name: "Edit Pay rent" }).click();
+  await payRentItem.getByLabel("Edit title").fill("Pay rent tomorrow");
+  await payRentItem.getByRole("button", { name: "Save" }).click();
+
+  const payRentTomorrowItem = items.getByRole("listitem").filter({ hasText: "Pay rent tomorrow" });
+  await expect(payRentTomorrowItem).toHaveCount(1);
+
+  await expect(items).not.toContainText("Pay rent");
 });
 
 test("Edit mode shows a labelled input for the selected to-do", async ({ page }) => {

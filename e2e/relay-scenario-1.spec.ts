@@ -10,16 +10,18 @@ test("Rename a to-do successfully via Edit and Save", async ({ page }) => {
 
   const items = page.getByRole("list", { name: "Items" });
 
-  // Start editing the specific item via its per-item accessible button name.
-  await items.getByRole("button", { name: "Edit Pay rent" }).click();
+  // Confirm the item exists before editing.
+  const payRentItem = items.getByRole("listitem").filter({ hasText: "Pay rent" });
+  await expect(payRentItem).toHaveCount(1);
 
-  // Fill the labelled edit field.
-  await items.getByLabel("Edit title").fill("Pay rent tomorrow");
+  await payRentItem.getByRole("button", { name: "Edit Pay rent" }).click();
+  await payRentItem.getByLabel("Edit title").fill("Pay rent tomorrow");
+  await payRentItem.getByRole("button", { name: "Save" }).click();
 
-  // Save the change.
-  await items.getByRole("button", { name: "Save" }).click();
+  // The updated title should now be present.
+  const payRentTomorrowItem = items.getByRole("listitem").filter({ hasText: "Pay rent tomorrow" });
+  await expect(payRentTomorrowItem).toHaveCount(1);
 
-  // Observable result: the list contains the new titled item and not the old one.
-  await expect(items.getByRole("checkbox", { name: "Pay rent tomorrow" })).toHaveCount(1);
-  await expect(items.getByRole("checkbox", { name: "Pay rent" })).toHaveCount(0);
+  // And the old title should no longer be present as a visible item title.
+  await expect(items).not.toContainText("Pay rent");
 });
