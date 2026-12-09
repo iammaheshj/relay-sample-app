@@ -27,6 +27,19 @@ npm run e2e                    # end-to-end tests (Playwright)
 
 On Windows PowerShell, if `npm` is blocked by the execution policy, use `npm.cmd` instead.
 
+## To-dos
+
+The app supports adding, completing, deleting, and renaming to-dos.
+
+### Rename a to-do
+
+Each item has an **Edit** button with an accessible name that includes the current title
+(e.g. "Edit Pay rent"). Clicking **Edit** shows a text input labelled **Edit title** and a
+**Save** button.
+
+Saving trims whitespace. If the trimmed title is blank, the save is rejected and the
+previous title remains unchanged.
+
 The workflow uploads two artifacts that Relay reads: `relay-unit` (ESLint JSON and Vitest
 JUnit) and `relay-e2e` (Playwright JUnit and HTML report). Any repository can work with
 Relay by adding a workflow that uploads artifacts with the same names and files.
