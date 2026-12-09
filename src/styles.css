@@ -13,6 +13,7 @@
   --text: #111;
   --border: #ddd;
   --bg: #fff;
+  --focus: #0a58ca;
 }
 
 html,
@@ -28,6 +29,37 @@ body {
 .app {
   max-width: 480px;
   margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+.app h1,
+.app h2 {
+  color: var(--primary);
+}
+
+.app hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 1.5rem 0;
+}
+
+.app button {
+  border: 1px solid var(--primary);
+  background: var(--primary);
+  color: #fff;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+}
+
+.app button:focus-visible,
+.app input:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.app button[type="button"] {
+  background: var(--secondary);
+  border-color: var(--secondary);
 }
 
 .todoTitleDone {
