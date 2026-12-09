@@ -12,12 +12,12 @@ test("Reject saving a blank title and keep the old title", async ({ page }) => {
 
   await items.getByRole("button", { name: "Edit Book flights" }).click();
 
-  // Fill with whitespace-only.
-  const editTitle = items.getByLabel("Edit title");
+  // Enter whitespace-only and attempt to save.
+  const editTitle = page.getByRole("textbox", { name: "Edit title" });
   await editTitle.fill("   ");
+  await page.getByRole("button", { name: "Save" }).click();
 
-  await items.getByRole("button", { name: "Save" }).click();
-
-  // Old title remains unchanged.
-  await expect(items.getByRole("checkbox", { name: "Book flights" })).toHaveCount(1);
+  // The old title remains unchanged.
+  const bookFlightsItem = items.getByRole("listitem").filter({ hasText: "Book flights" });
+  await expect(bookFlightsItem).toHaveCount(1);
 });
