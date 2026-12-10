@@ -114,7 +114,8 @@ test("Selected filter remains selected after completing a to-do", async ({ page 
 
   const items = page.getByRole("list", { name: "Items" });
   const buyMilkItem = items.getByRole("listitem").filter({ hasText: "Buy milk" });
-  await buyMilkItem.getByRole("checkbox").check();
+  await expect(buyMilkItem).toHaveCount(1);
+  await buyMilkItem.getByRole("checkbox").click();
 
   await expect(page.getByRole("radio", { name: "Active" })).toBeChecked();
   await expect(items).not.toContainText("Buy milk");
