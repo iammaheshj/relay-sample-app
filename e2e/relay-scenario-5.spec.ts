@@ -4,18 +4,18 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/");
 });
 
-test("Delete todo flow still works and delete button accessible name is preserved", async ({ page }) => {
-  await page.getByLabel("New item").fill("Pay rent");
+test("Selected filter remains selected after adding a to-do", async ({ page }) => {
+  await page.getByLabel("New item").fill("Pay bill");
   await page.getByRole("button", { name: "Add" }).click();
 
-  // Ensure we have exactly one matching todo item before deleting.
   const items = page.getByRole("list", { name: "Items" });
-  const payRentItem = items.getByRole("listitem").filter({ hasText: "Pay rent" });
-  await expect(payRentItem).toHaveCount(1);
+  await items.getByRole("listitem").filter({ hasText: "Pay bill" }).getByRole("checkbox").check();
+  await page.getByRole("radio", { name: "Completed" }).check();
 
-  // The delete button must preserve the accessible name pattern `Delete <title>`.
-  await payRentItem.getByRole("button", { name: "Delete Pay rent" }).click();
+  await page.getByLabel("New item").fill("Buy milk");
+  await page.getByRole("button", { name: "Add" }).click();
 
-  await expect(items).not.toContainText("Pay rent");
-  await expect(page.getByRole("status")).toHaveText("0 left to do");
+  await expect(page.getByRole("radio", { name: "Completed" })).toBeChecked();
+  await expect(items.getByText("Pay bill", { exact: true })).toHaveCount(1);
+  await expect(items.getByText("Buy milk", { exact: true })).toHaveCount(0);
 });

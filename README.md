@@ -29,7 +29,12 @@ On Windows PowerShell, if `npm` is blocked by the execution policy, use `npm.cmd
 
 ## To-dos
 
-The app supports adding, completing, deleting, and renaming to-dos.
+The app supports adding, completing, deleting, renaming, and filtering to-dos. The **All**,
+**Active**, and **Completed** filters are native radio buttons, with **All** selected by
+default. Active shows incomplete to-dos; Completed shows completed to-dos. Changing the
+filter does not change the total active-item count, which continues to show how many to-dos
+are left to do. The selected filter stays in place when you add, edit, or complete a to-do.
+When a filter has no matching items, a short message is shown.
 
 ### Rename a to-do
 

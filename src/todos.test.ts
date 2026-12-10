@@ -1,5 +1,26 @@
 import { describe, expect, it } from "vitest";
-import { addTodo, remaining, removeTodo, renameTodo, toggleTodo } from "./todos";
+import { addTodo, filterTodos, remaining, removeTodo, renameTodo, toggleTodo } from "./todos";
+
+describe("filterTodos", () => {
+  const list = toggleTodo(addTodo(addTodo([], "Buy milk"), "Pay bill"), 2);
+
+  it("returns all items for the all filter", () => {
+    expect(filterTodos(list, "all").map((t) => t.title)).toEqual(["Buy milk", "Pay bill"]);
+  });
+
+  it("returns only items that are not done for the active filter", () => {
+    expect(filterTodos(list, "active").map((t) => t.title)).toEqual(["Buy milk"]);
+  });
+
+  it("returns only items that are done for the completed filter", () => {
+    expect(filterTodos(list, "completed").map((t) => t.title)).toEqual(["Pay bill"]);
+  });
+
+  it("can return an empty list when there are no matches", () => {
+    const allDone = toggleTodo(toggleTodo(addTodo(addTodo([], "a"), "b"), 1), 2);
+    expect(filterTodos(allDone, "active")).toEqual([]);
+  });
+});
 
 describe("addTodo", () => {
   it("adds a trimmed item that isn't done", () => {
