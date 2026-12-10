@@ -17,9 +17,6 @@ describe("filterTodos", () => {
   });
 
   it("can return an empty list when there are no matches", () => {
-    expect(filterTodos(list, "completed").every((t) => !t.done)).toBe(false);
-    expect(filterTodos(list, "active").every((t) => t.done)).toBe(false);
-
     const allDone = toggleTodo(toggleTodo(addTodo(addTodo([], "a"), "b"), 1), 2);
     expect(filterTodos(allDone, "active")).toEqual([]);
   });

@@ -196,7 +196,11 @@ export function App() {
         })}
       </ul>
 
-      {visibleTodos.length === 0 ? <p role="note">{emptyMessage(filter)}</p> : null}
+      {visibleTodos.length === 0 ? (
+        <p aria-live="polite" aria-atomic="true">
+          {emptyMessage(filter)}
+        </p>
+      ) : null}
 
       <p role="status">{remaining(todos)} left to do</p>
 
