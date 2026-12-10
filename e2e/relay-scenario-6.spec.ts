@@ -4,12 +4,16 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/");
 });
 
-test("Email is trimmed and lowercased before being displayed in the Users list", async ({ page }) => {
-  const usersList = page.getByRole("list", { name: "Users" });
+test("Selected filter remains selected after editing a to-do", async ({ page }) => {
+  await page.getByLabel("New item").fill("Buy milk");
+  await page.getByRole("button", { name: "Add" }).click();
+  await page.getByRole("radio", { name: "Active" }).check();
 
-  await page.getByLabel("Name").fill("Ada Lovelace");
-  await page.getByLabel("Email").fill("  ADA@EXAMPLE.COM  ");
-  await page.getByRole("button", { name: "Create user" }).click();
+  await page.getByRole("button", { name: "Edit Buy milk" }).click();
+  await page.getByLabel("Edit title").fill("Buy oat milk");
+  await page.getByRole("button", { name: "Save" }).click();
 
-  await expect(usersList).toContainText("Ada Lovelace (ada@example.com)");
+  const items = page.getByRole("list", { name: "Items" });
+  await expect(page.getByRole("radio", { name: "Active" })).toBeChecked();
+  await expect(items.getByText("Buy oat milk", { exact: true })).toHaveCount(1);
 });

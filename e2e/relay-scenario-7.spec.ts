@@ -4,17 +4,15 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/");
 });
 
-test("Duplicate email is rejected and does not create a second user", async ({ page }) => {
-  const usersList = page.getByRole("list", { name: "Users" });
+test("Selected filter remains selected after completing a to-do", async ({ page }) => {
+  await page.getByLabel("New item").fill("Buy milk");
+  await page.getByRole("button", { name: "Add" }).click();
+  await page.getByRole("radio", { name: "Active" }).check();
 
-  await page.getByLabel("Name").fill("Ada Lovelace");
-  await page.getByLabel("Email").fill("ada@example.com");
-  await page.getByRole("button", { name: "Create user" }).click();
+  const items = page.getByRole("list", { name: "Items" });
+  await items.getByRole("listitem").filter({ hasText: "Buy milk" }).getByRole("checkbox").check();
 
-  await page.getByLabel("Name").fill("Ada Lovelace");
-  await page.getByLabel("Email").fill("ada@example.com");
-  await page.getByRole("button", { name: "Create user" }).click();
-
-  await expect(page.getByRole("alert")).toHaveText("Email already exists");
-  await expect(usersList.getByText("Ada Lovelace (ada@example.com)")).toHaveCount(1);
+  await expect(page.getByRole("radio", { name: "Active" })).toBeChecked();
+  await expect(items.getByText("Buy milk", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("status")).toHaveText("0 left to do");
 });
