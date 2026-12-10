@@ -54,6 +54,8 @@ export function createUser(users: User[], name: string, email: string): CreateUs
 
 export function removeUser(users: User[], email: string): User[] {
   const normalizedEmail = normalizeEmail(email);
+  if (!normalizedEmail) return users;
+
   return users.filter((u) => normalizeEmail(u.email) !== normalizedEmail);
 }
 
