@@ -1,5 +1,5 @@
 import { type FormEvent, useState } from "react";
-import { createUser, errorMessage, type User } from "./users";
+import { createUser, errorMessage, removeUser, type User } from "./users";
 import {
   addTodo,
   filterTodos,
@@ -220,7 +220,16 @@ export function App() {
       <ul aria-label="Users" className="users-list">
         {users.map((u) => (
           <li key={u.email}>
-            {u.name} ({u.email})
+            <span>
+              {u.name} ({u.email})
+            </span>{" "}
+            <button
+              type="button"
+              aria-label={`Delete ${u.name}`}
+              onClick={() => setUsers((current) => removeUser(current, u.email))}
+            >
+              Delete
+            </button>
           </li>
         ))}
       </ul>

@@ -45,6 +45,12 @@ Each item has an **Edit** button with an accessible name that includes the curre
 Saving trims whitespace. If the trimmed title is blank, the save is rejected and the
 previous title remains unchanged.
 
+## Users
+
+Each user in the Users list has a **Delete `<name>`** button. Selecting it immediately removes
+the user from the list; the user's normalized email address can then be used to create another
+user.
+
 The workflow uploads two artifacts that Relay reads: `relay-unit` (ESLint JSON and Vitest
 JUnit) and `relay-e2e` (Playwright JUnit and HTML report). Any repository can work with
 Relay by adding a workflow that uploads artifacts with the same names and files.

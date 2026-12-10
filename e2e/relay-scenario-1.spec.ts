@@ -4,17 +4,20 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/");
 });
 
-test("All is selected by default and shows all to-dos", async ({ page }) => {
-  await page.getByLabel("New item").fill("Buy milk");
-  await page.getByRole("button", { name: "Add" }).click();
-  await page.getByLabel("New item").fill("Pay bill");
-  await page.getByRole("button", { name: "Add" }).click();
+test("An admin can delete a user from the Users list", async ({ page }) => {
+  const usersList = page.getByRole("list", { name: "Users" });
 
-  const items = page.getByRole("list", { name: "Items" });
-  const payBill = items.getByRole("listitem").filter({ hasText: "Pay bill" });
-  await payBill.getByRole("checkbox").check();
+  await page.getByLabel("Name").fill("Alex Smith");
+  await page.getByLabel("Email").fill("alex@example.com");
+  await page.getByRole("button", { name: "Create user" }).click();
 
-  await expect(page.getByRole("radio", { name: "All" })).toBeChecked();
-  await expect(items.getByText("Buy milk", { exact: true })).toHaveCount(1);
-  await expect(items.getByText("Pay bill", { exact: true })).toHaveCount(1);
+  const alexSmithItem = usersList
+    .getByRole("listitem")
+    .filter({ hasText: "Alex Smith (alex@example.com)" });
+  await expect(alexSmithItem).toHaveCount(1);
+  await expect(alexSmithItem.getByText("Alex Smith (alex@example.com)", { exact: true })).toHaveCount(1);
+
+  await alexSmithItem.getByRole("button", { name: "Delete Alex Smith" }).click();
+
+  await expect(usersList.getByText("Alex Smith (alex@example.com)", { exact: true })).toHaveCount(0);
 });

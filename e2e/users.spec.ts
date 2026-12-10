@@ -82,3 +82,23 @@ test("Duplicate email is rejected and does not create a second user", async ({ p
   await expect(page.getByRole("alert")).toHaveText("Email already exists");
   await expect(usersList.getByText("Ada Lovelace (ada@example.com)")).toHaveCount(1);
 });
+
+test("An admin can delete a user and then reuse their email address", async ({ page }) => {
+  const usersList = page.getByRole("list", { name: "Users" });
+
+  await page.getByLabel("Name").fill("Alex Smith");
+  await page.getByLabel("Email").fill("alex@example.com");
+  await page.getByRole("button", { name: "Create user" }).click();
+
+  const alexSmithRow = usersList.getByRole("listitem").filter({ hasText: "Alex Smith" });
+  await expect(alexSmithRow).toHaveCount(1);
+
+  await alexSmithRow.getByRole("button", { name: "Delete Alex Smith" }).click();
+  await expect(usersList).not.toContainText("Alex Smith (alex@example.com)");
+
+  await page.getByLabel("Name").fill("Alex Jones");
+  await page.getByLabel("Email").fill("alex@example.com");
+  await page.getByRole("button", { name: "Create user" }).click();
+
+  await expect(usersList).toContainText("Alex Jones (alex@example.com)");
+});
