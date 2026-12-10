@@ -52,6 +52,11 @@ export function createUser(users: User[], name: string, email: string): CreateUs
   return { user: { name: normalizedName, email: normalizedEmail } };
 }
 
+export function removeUser(users: User[], email: string): User[] {
+  const normalizedEmail = normalizeEmail(email);
+  return users.filter((u) => normalizeEmail(u.email) !== normalizedEmail);
+}
+
 export function errorMessage(error: CreateUserError): string {
   switch (error) {
     case "NAME_REQUIRED":

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createUser, errorMessage } from "./users";
+import { createUser, errorMessage, removeUser } from "./users";
 
 describe("createUser", () => {
   it("creates a user with normalized values", () => {
@@ -30,5 +30,30 @@ describe("createUser", () => {
     const result = createUser(existing, "Ada Lovelace", " ADA@EXAMPLE.COM ");
     expect(result).toEqual({ error: "EMAIL_EXISTS" });
     expect(errorMessage(result.error!)).toBe("Email already exists");
+  });
+});
+
+describe("removeUser", () => {
+  it("removes only the selected user", () => {
+    const users = [
+      { name: "Ada Lovelace", email: "ada@example.com" },
+      { name: "Grace Hopper", email: "grace@example.com" },
+    ];
+
+    expect(removeUser(users, "grace@example.com")).toEqual([
+      { name: "Ada Lovelace", email: "ada@example.com" },
+    ]);
+  });
+
+  it("allows a deleted user's normalized email to be reused", () => {
+    const existing = [
+      { name: "Alex Smith", email: "alex@example.com" },
+      { name: "Ada Lovelace", email: "ada@example.com" },
+    ];
+
+    const afterDelete = removeUser(existing, "  ALEX@EXAMPLE.COM  ");
+
+    const result = createUser(afterDelete, "Alex Jones", "alex@example.com");
+    expect(result).toEqual({ user: { name: "Alex Jones", email: "alex@example.com" } });
   });
 });
